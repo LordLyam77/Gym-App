@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta name="description" content="Overload: progressive overload gym tracker by Lyam & Claude.">
+
+  <!-- Full screen, no zoom, drawn under the notch and home indicator.
+       Flutter's SafeArea keeps content clear of them. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+
+  <!-- Installed on the iPhone Home Screen: no Safari bars, status bar over the app -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Overload">
+  <meta name="application-name" content="Overload">
+  <meta name="theme-color" content="#141415">
+  <meta name="color-scheme" content="dark">
+  <meta name="format-detection" content="telephone=no">
+
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="manifest" href="manifest.json">
+
+  <!-- Launch screens shown by iOS while the app opens -->
+  <link rel="apple-touch-startup-image" href="splash/1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/1242x2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="splash/750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+
+  <title>Overload</title>
+
+  <style>
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: #141415;
+      color: #EDEDED;
+      overflow: hidden;
+      overscroll-behavior: none;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+      touch-action: manipulation;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+    }
+
+    /* Splash until Flutter draws its first frame */
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #141415;
+      transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #splash img { width: 30vmin; height: 30vmin; }
+    #splash.gone { opacity: 0; pointer-events: none; }
+
+    /* Install prompt: shown in Safari on iPhone and iPad only */
+    #install {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      align-items: flex-end;
+      background: rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #install.show { display: flex; }
+    #install.in { opacity: 1; }
+    #install .sheet {
+      box-sizing: border-box;
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 12px 20px calc(20px + env(safe-area-inset-bottom));
+      background: #19191B;
+      border: 1px solid rgba(237, 237, 237, 0.08);
+      border-bottom: 0;
+      border-radius: 20px 20px 0 0;
+      transform: translateY(24px);
+      transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #install.in .sheet { transform: none; }
+    .grab { width: 36px; height: 4px; border-radius: 2px; background: #3A3A3D; margin: 0 auto 20px; }
+    .head { display: flex; align-items: center; gap: 16px; }
+    .head img { width: 60px; height: 60px; border-radius: 14px; }
+    .head h1 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+    .head p { margin: 4px 0 0; font-size: 14px; line-height: 1.4; color: #A1A1A6; }
+    ol { list-style: none; margin: 20px 0; padding: 0; background: #232325; border-radius: 16px; }
+    li { display: flex; align-items: center; gap: 12px; padding: 14px 16px; font-size: 15px; line-height: 1.35; }
+    li + li { border-top: 1px solid rgba(237, 237, 237, 0.08); }
+    li .n {
+      flex: none; width: 24px; height: 24px; border-radius: 12px;
+      display: grid; place-items: center;
+      background: #3A3A3D; color: #EDEDED; font-size: 13px; font-weight: 600;
+    }
+    li svg { flex: none; width: 22px; height: 22px; margin-left: auto; color: #C2EC4E; }
+    li b { font-weight: 600; }
+    .actions { display: flex; flex-direction: column; gap: 8px; }
+    .actions button {
+      height: 48px; border-radius: 10px; border: 0;
+      font: inherit; font-size: 16px; font-weight: 600;
+    }
+    .primary { background: #EDEDED; color: #141415; }
+    .quiet { background: transparent; color: #A1A1A6; font-weight: 500 !important; }
+  </style>
+</head>
+<body>
+  <div id="splash"><img src="icons/mark.svg" alt=""></div>
+
+  <div id="install" role="dialog" aria-modal="true" aria-labelledby="install-title">
+    <div class="sheet">
+      <div class="grab"></div>
+      <div class="head">
+        <img src="icons/apple-touch-icon.png" alt="">
+        <div>
+          <h1 id="install-title">Install Overload</h1>
+          <p>Add it to your Home Screen to open it full screen, like an app.</p>
+        </div>
+      </div>
+      <ol>
+        <li>
+          <span class="n">1</span>
+          <span>Tap <b>Share</b> <span id="share-hint">in the toolbar</span></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7.5 7.5 4.5-4.5 4.5 4.5"/><path d="M8 10H6.5A1.5 1.5 0 0 0 5 11.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8a1.5 1.5 0 0 0-1.5-1.5H16"/></svg>
+        </li>
+        <li>
+          <span class="n">2</span>
+          <span>Choose <b>Add to Home Screen</b></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>
+        </li>
+        <li>
+          <span class="n">3</span>
+          <span>Tap <b>Add</b>, then open Overload from your Home Screen</span>
+        </li>
+      </ol>
+      <div class="actions">
+        <button class="primary" id="install-ok">Got it</button>
+        <button class="quiet" id="install-skip">Continue in browser</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var ua = navigator.userAgent;
+      var isIOS = /iPhone|iPad|iPod/.test(ua) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var standalone = navigator.standalone === true ||
+        window.matchMedia('(display-mode: standalone)').matches;
+
+      // Installed app: block pinch zoom so it feels native.
+      if (standalone) {
+        document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+      }
+
+      // In Safari on iOS (not installed yet): ask to add to Home Screen,
+      // once per visit.
+      if (isIOS && !standalone && !sessionStorage.getItem('install-dismissed')) {
+        var box = document.getElementById('install');
+        var hint = document.getElementById('share-hint');
+        if (/CriOS|FxiOS|EdgiOS/.test(ua)) hint.textContent = 'in the address bar';
+        else if (/iPad/.test(ua) || navigator.maxTouchPoints > 1 && !/iPhone/.test(ua)) hint.textContent = 'at the top';
+        else hint.textContent = 'at the bottom (or under •••)';
+        var close = function () {
+          sessionStorage.setItem('install-dismissed', '1');
+          box.classList.remove('in');
+          setTimeout(function () { box.classList.remove('show'); }, 260);
+        };
+        document.getElementById('install-ok').onclick = close;
+        document.getElementById('install-skip').onclick = close;
+        setTimeout(function () {
+          box.classList.add('show');
+          requestAnimationFrame(function () {
+            requestAnimationFrame(function () { box.classList.add('in'); });
+          });
+        }, 600);
+      }
+
+      window.addEventListener('flutter-first-frame', function () {
+        var s = document.getElementById('splash');
+        s.classList.add('gone');
+        setTimeout(function () { s.remove(); }, 300);
+      });
+
+      // Offline support once installed.
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('sw.js').catch(function () {});
+        });
+      }
+    })();
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
