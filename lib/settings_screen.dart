@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import 'cardio.dart';
 import 'overload.dart';
 import 'store.dart';
 import 'theme.dart';
@@ -145,6 +146,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 label: const Text('Reset to lime'),
               ),
             ),
+          if (cardioEnabled) ...[
+            const SizedBox(height: 32),
+            const CardioDaysPicker(),
+          ],
         ],
       ),
     );

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'analysis.dart';
+import 'cardio.dart';
 import 'models.dart';
 import 'overload.dart';
 import 'rest_timer.dart';
@@ -33,6 +34,7 @@ class ExerciseScreen extends StatelessWidget {
           ? 'Range maxed — next time: ${fmtW(after.weight)} kg'
           : 'Session saved'),
     ));
+    await maybeCardioNudge(context, day);
   }
 
   Future<void> _edit(BuildContext context) async {

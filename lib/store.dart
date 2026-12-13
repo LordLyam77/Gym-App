@@ -27,6 +27,7 @@ class AppState extends ChangeNotifier {
     _prefs = await SharedPreferences.getInstance();
     final a = _prefs!.getInt(_accentKey);
     if (a != null) AppColors.accent = Color(a);
+    _loadCardio();
     final raw = _prefs!.getString(_key);
     if (raw == null) return;
     try {
@@ -37,6 +38,67 @@ class AppState extends ChangeNotifier {
     } catch (e) {
       debugPrint('Could not read saved data: $e');
     }
+  }
+
+  // ───── Cardio (web app only) ─────
+
+  static const _cardioKey = 'cardio_v1';
+
+  /// Weekdays (1 = Monday) planned for cardio.
+  final Set<int> cardioDays = {};
+
+  /// Dates (yyyy-mm-dd) when cardio was done.
+  final Set<String> cardioDone = {};
+
+  /// When the cardio days were last changed. Days before this never count
+  /// as missed, so picking a day doesn't instantly flag last week.
+  DateTime? cardioSince;
+
+  /// Date of the last motivation sheet, so it shows at most once a day.
+  String? cardioNudged;
+
+  void _loadCardio() {
+    final raw = _prefs!.getString(_cardioKey);
+    if (raw == null) return;
+    try {
+      final j = jsonDecode(raw) as Map<String, dynamic>;
+      cardioDays.addAll((j['days'] as List? ?? const []).cast<int>());
+      cardioDone.addAll((j['done'] as List? ?? const []).cast<String>());
+      final s = j['since'] as String?;
+      cardioSince = s == null ? null : DateTime.tryParse(s);
+      cardioNudged = j['nudged'] as String?;
+    } catch (e) {
+      debugPrint('Could not read cardio data: $e');
+    }
+  }
+
+  void _saveCardio() {
+    _prefs?.setString(
+        _cardioKey,
+        jsonEncode({
+          'days': cardioDays.toList()..sort(),
+          'done': cardioDone.toList()..sort(),
+          'since': cardioSince?.toIso8601String(),
+          'nudged': cardioNudged,
+        }));
+    notifyListeners();
+  }
+
+  void toggleCardioDay(int weekday) {
+    if (!cardioDays.remove(weekday)) cardioDays.add(weekday);
+    cardioSince = DateTime.now();
+    _saveCardio();
+  }
+
+  void setCardioDone(DateTime date, bool done) {
+    final k = dayKey(date);
+    done ? cardioDone.add(k) : cardioDone.remove(k);
+    _saveCardio();
+  }
+
+  void markCardioNudged(DateTime date) {
+    cardioNudged = dayKey(date);
+    _saveCardio();
   }
 
   void _commit() {

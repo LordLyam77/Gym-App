@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'analysis_screen.dart';
+import 'cardio.dart';
 import 'settings_screen.dart';
 import 'exercise_screen.dart';
 import 'models.dart';
@@ -187,6 +188,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 SliverToBoxAdapter(child: _header()),
                 SliverToBoxAdapter(child: _weekStrip()),
                 SliverToBoxAdapter(child: _dayHeader(p, ready)),
+                if (cardioEnabled && app.cardioDays.contains(day))
+                  SliverToBoxAdapter(child: CardioCard(weekday: day)),
                 if (p.isRest)
                   SliverFillRemaining(
                       hasScrollBody: false, child: _restState(p))
@@ -306,12 +309,17 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Dot(
-                      d == today
-                          ? (sel ? AppColors.onAccent : AppColors.text)
-                          : Colors.transparent,
-                      size: 4,
-                    ),
+                    if (d != today && cardioEnabled && app.cardioDays.contains(d))
+                      Icon(Icons.directions_run_rounded,
+                          size: 10,
+                          color: sel ? AppColors.onAccent : AppColors.muted)
+                    else
+                      Dot(
+                        d == today
+                            ? (sel ? AppColors.onAccent : AppColors.text)
+                            : Colors.transparent,
+                        size: 4,
+                      ),
                   ],
                 ),
               ),

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:overload/cardio.dart';
 import 'package:overload/analysis.dart';
 import 'package:overload/models.dart';
 import 'package:overload/overload.dart';
@@ -105,5 +106,43 @@ void main() {
     final later = recommend(e, now: DateTime(2026, 12, 14));
     expect(later.type, RecType.increase);
     expect(later.weight, 65);
+  });
+
+  test('missed cardio: last planned day not ticked off', () {
+    final sat = DateTime(2026, 12, 12); // Saturday
+    // Cardio Tue (8th) and Thu (10th); only Tuesday was done.
+    final missed = missedCardioDay(
+      cardioDays: {2, 4},
+      done: {'2026-12-08'},
+      now: sat,
+    );
+    expect(missed, DateTime(2026, 12, 10));
+    expect(
+        missedCardioDay(
+            cardioDays: {2, 4},
+            done: {'2026-12-08', '2026-12-10'},
+            now: sat),
+        isNull);
+  });
+
+  test('cardio days picked today never count as missed', () {
+    final sat = DateTime(2026, 12, 12, 18);
+    expect(
+        missedCardioDay(
+            cardioDays: {4}, done: {}, now: sat, since: DateTime(2026, 12, 12, 9)),
+        isNull);
+  });
+
+  test('day is finished once every exercise is logged today', () {
+    final now = DateTime(2026, 12, 12, 19);
+    final a = Exercise(name: 'A', history: [
+      SessionLog(DateTime(2026, 12, 12, 18), [SetEntry(50, 10)]),
+    ]);
+    final b = Exercise(name: 'B', history: [
+      SessionLog(DateTime(2026, 12, 5, 18), [SetEntry(20, 10)]),
+    ]);
+    expect(finishedForDay(DayPlan(exercises: [a, b]), now), isFalse);
+    b.history.add(SessionLog(now, [SetEntry(20, 10)]));
+    expect(finishedForDay(DayPlan(exercises: [a, b]), now), isTrue);
   });
 }

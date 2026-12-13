@@ -136,3 +136,7 @@ const monthShort = [
 /// e.g. "Tue 15 Dec".
 String fmtDay(DateTime d) =>
     '${weekdayNames[d.weekday - 1].substring(0, 3)} ${d.day} ${monthShort[d.month - 1]}';
+
+/// Calendar date as yyyy-mm-dd, for per-day records.
+String dayKey(DateTime d) =>
+    '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
